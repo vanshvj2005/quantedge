@@ -1,0 +1,21 @@
+# Secrets
+.env
+
+# Data artifacts (regenerable from scripts/)
+data/raw/*.parquet
+data/features/*.parquet
+data/rankings/*.parquet
+data/paper_trades/*.db
+
+# Models
+models/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# OS
+.DS_Store
