@@ -60,10 +60,17 @@ def compute_rsi(df: pd.DataFrame, period: int = RSI_PERIOD) -> pd.DataFrame:
 
 
 def compute_macd(df: pd.DataFrame) -> pd.DataFrame:
+    """MACD, normalized by Close (i.e. %MACD) rather than a raw rupee value —
+    same cross-sectional reasoning as the moving-average distances: a raw
+    EMA12-EMA26 difference isn't comparable between a ₹50 stock and a ₹5,000
+    stock. The line is normalized first, then the signal EMA and histogram
+    are derived from that normalized series, so the "signal = 9-EMA of the
+    MACD line" definition still holds internally consistently.
+    """
     close = df["Close"]
     ema_fast = close.ewm(span=MACD_FAST, adjust=False).mean()
     ema_slow = close.ewm(span=MACD_SLOW, adjust=False).mean()
-    macd_line = ema_fast - ema_slow
+    macd_line = (ema_fast - ema_slow) / close
     macd_signal = macd_line.ewm(span=MACD_SIGNAL, adjust=False).mean()
     macd_hist = macd_line - macd_signal
     return pd.DataFrame(
