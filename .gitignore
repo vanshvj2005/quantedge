@@ -3,6 +3,7 @@
 
 # Data artifacts (regenerable from scripts/)
 data/raw/*.parquet
+data/raw/_failed.txt
 data/features/*.parquet
 data/rankings/*.parquet
 data/paper_trades/*.db
