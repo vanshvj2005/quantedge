@@ -8,8 +8,8 @@ data/features/*.parquet
 data/rankings/*.parquet
 data/paper_trades/*.db
 
-# Models
-models/
+# Models (trained artifacts only — /models/ is repo-root, not src/models/)
+/models/
 
 # Python
 __pycache__/
