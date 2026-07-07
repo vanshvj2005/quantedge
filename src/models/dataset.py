@@ -47,17 +47,22 @@ def tickers_with_features() -> list[str]:
     )
 
 
-def load_joined_universe(tickers: list[str] | None = None) -> pd.DataFrame:
+def load_joined_universe(tickers: list[str] | None = None, labels_suffix: str = "_labels") -> pd.DataFrame:
     """Load every ticker's features+labels, inner-joined on Date (per
     ticker, independently), tagged with a 'ticker' column, and concatenated
-    into one long panel frame."""
+    into one long panel frame.
+
+    labels_suffix selects which label file to join against — "_labels" (the
+    default, 10-day horizon) or "_labels_20d" for the Phase 6 horizon
+    robustness check. Same features either way; only the target differs.
+    """
     if tickers is None:
         tickers = tickers_with_features()
 
     frames = []
     for ticker in tickers:
         feat_path = DATA_FEATURES_DIR / f"{ticker}.parquet"
-        label_path = DATA_FEATURES_DIR / f"{ticker}_labels.parquet"
+        label_path = DATA_FEATURES_DIR / f"{ticker}{labels_suffix}.parquet"
         if not (feat_path.exists() and label_path.exists()):
             continue
         features = pd.read_parquet(feat_path)
