@@ -88,3 +88,13 @@ def save_model(model, name: str, timestamp: str) -> Path:
     path = MODELS_DIR / f"{name}_{timestamp}.pkl"
     joblib.dump(model, path)
     return path
+
+
+def load_latest_model(name: str):
+    """Load the most recently saved models/{name}_*.pkl (sorted by the
+    {timestamp} suffix, which is lexicographically sortable by
+    construction: %Y%m%d_%H%M%S)."""
+    candidates = sorted(MODELS_DIR.glob(f"{name}_*.pkl"))
+    if not candidates:
+        raise FileNotFoundError(f"No saved model matching models/{name}_*.pkl")
+    return joblib.load(candidates[-1])

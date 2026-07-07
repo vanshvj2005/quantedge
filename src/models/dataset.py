@@ -39,7 +39,8 @@ FEATURE_COLS = [
 TARGET_COL = "target_class"
 
 
-def _tickers_with_features() -> list[str]:
+def tickers_with_features() -> list[str]:
+    """Every ticker with a cached data/features/{TICKER}.parquet file."""
     return sorted(
         p.stem for p in DATA_FEATURES_DIR.glob("*.parquet")
         if not p.stem.endswith("_labels")
@@ -51,7 +52,7 @@ def load_joined_universe(tickers: list[str] | None = None) -> pd.DataFrame:
     ticker, independently), tagged with a 'ticker' column, and concatenated
     into one long panel frame."""
     if tickers is None:
-        tickers = _tickers_with_features()
+        tickers = tickers_with_features()
 
     frames = []
     for ticker in tickers:
