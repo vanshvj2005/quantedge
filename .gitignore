@@ -5,8 +5,13 @@
 data/raw/*.parquet
 data/raw/_failed.txt
 data/features/*.parquet
+data/features/_skipped.txt
 data/rankings/*.parquet
 data/paper_trades/*.db
+data/backtest_results/*.parquet
+# Equity curve PNGs ARE committed (data/backtest_results/*.png) — they're
+# the actual evidence deliverable for Phase 6, small, and worth keeping in
+# repo history rather than regenerating on every clone.
 
 # Models (trained artifacts only — /models/ is repo-root, not src/models/)
 /models/
