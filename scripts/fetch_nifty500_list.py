@@ -50,7 +50,7 @@ def fetch_constituents() -> list[dict]:
     return rows
 
 
-def render_module(symbols: list[str], pulled_on: str) -> str:
+def render_module(symbols: list[str], names_by_symbol: dict[str, str], pulled_on: str) -> str:
     lines = [
         '"""Static Nifty 500 constituent list (with .NS suffix for yfinance).',
         "",
@@ -67,6 +67,11 @@ def render_module(symbols: list[str], pulled_on: str) -> str:
     lines.extend(f'    "{symbol}",' for symbol in symbols)
     lines.append("]")
     lines.append("")
+    lines.append("# Company names for display (e.g. the Phase 8 dashboard's Top 10 table).")
+    lines.append("NIFTY500_NAMES = {")
+    lines.extend(f'    "{symbol}": "{names_by_symbol[symbol]}",' for symbol in symbols)
+    lines.append("}")
+    lines.append("")
     return "\n".join(lines)
 
 
@@ -78,10 +83,14 @@ def main() -> None:
         print(f"FAILED to fetch Nifty 500 list from NSE: {exc}", file=sys.stderr)
         sys.exit(1)
 
-    symbols = sorted({row["Symbol"].strip() + ".NS" for row in rows})
-    module_source = render_module(symbols, pulled_on)
+    names_by_symbol = {
+        row["Symbol"].strip() + ".NS": row["Company Name"].strip().replace('"', "'")
+        for row in rows
+    }
+    symbols = sorted(names_by_symbol)
+    module_source = render_module(symbols, names_by_symbol, pulled_on)
     OUTPUT_PATH.write_text(module_source)
-    print(f"Wrote {len(symbols)} tickers to {OUTPUT_PATH} (pulled {pulled_on}).")
+    print(f"Wrote {len(symbols)} tickers (with names) to {OUTPUT_PATH} (pulled {pulled_on}).")
 
 
 if __name__ == "__main__":
