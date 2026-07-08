@@ -40,10 +40,15 @@ TARGET_COL = "target_class"
 
 
 def tickers_with_features() -> list[str]:
-    """Every ticker with a cached data/features/{TICKER}.parquet file."""
+    """Every ticker with a cached data/features/{TICKER}.parquet file.
+
+    Excludes any label file, not just the primary "_labels" suffix — ticker
+    symbols never contain the substring "_labels", so this stays correct as
+    new horizon variants (e.g. "_labels_20d") are added.
+    """
     return sorted(
         p.stem for p in DATA_FEATURES_DIR.glob("*.parquet")
-        if not p.stem.endswith("_labels")
+        if "_labels" not in p.stem
     )
 
 
