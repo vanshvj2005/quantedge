@@ -1,0 +1,17 @@
+# Streamlit theme — carried over from v1's QuantEdge dark palette
+# (stock-analyzer/.streamlit/config.toml) for visual continuity between
+# v1 and v2, per the v1 UI audit.
+[theme]
+base = "dark"
+primaryColor = "#10B981"
+backgroundColor = "#0B0F19"
+secondaryBackgroundColor = "#111827"
+textColor = "#F1F5F9"
+font = "sans serif"
+
+[server]
+headless = true
+enableCORS = false
+
+[browser]
+gatherUsageStats = false
