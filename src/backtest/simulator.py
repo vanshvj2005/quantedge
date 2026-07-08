@@ -168,7 +168,16 @@ def simulate_staggered_tranches(
                 "maturity_idx": maturity_idx,
             }
 
-        total_equity = 0.0
+        # Ramp-up correction: tranches that haven't opened yet still HOLD
+        # their share of initial_capital -- it just sits in cash rather than
+        # vanishing from the total. Without this, day-1 equity would read as
+        # a single tranche_capital (e.g. 0.1 instead of 1.0), making the
+        # first ~hold_days of the curve look like explosive fake growth as
+        # tranches "appear," and grossly understating total_return's
+        # baseline. This is exactly the bug this comment is guarding against
+        # after finding it via a >1000% total_return sanity-check failure.
+        n_tranches_not_yet_opened = max(0, n_tranches - (day_idx + 1))
+        total_equity = n_tranches_not_yet_opened * tranche_capital
         for t in open_tranches.values():
             total_equity += t["cash"]
             for ticker, pos in t["positions"].items():
