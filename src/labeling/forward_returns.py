@@ -46,21 +46,30 @@ def compute_labels(df: pd.DataFrame, horizon: int = FORWARD_HORIZON_DAYS) -> pd.
     return labels
 
 
-def build_labels_for_ticker(ticker: str) -> None:
+def build_labels_for_ticker(
+    ticker: str, horizon: int = FORWARD_HORIZON_DAYS, suffix: str = "_labels"
+) -> None:
     df = pd.read_parquet(DATA_RAW_DIR / f"{ticker}.parquet")
-    labels = compute_labels(df)
+    labels = compute_labels(df, horizon=horizon)
     DATA_FEATURES_DIR.mkdir(parents=True, exist_ok=True)
-    labels.to_parquet(DATA_FEATURES_DIR / f"{ticker}_labels.parquet")
+    labels.to_parquet(DATA_FEATURES_DIR / f"{ticker}{suffix}.parquet")
 
 
-def build_all(tickers: list[str]) -> list[str]:
+def build_all(
+    tickers: list[str], horizon: int = FORWARD_HORIZON_DAYS, suffix: str = "_labels"
+) -> list[str]:
     """Build labels for every ticker with a cached raw file. Returns the list
-    of tickers actually labeled."""
+    of tickers actually labeled.
+
+    horizon/suffix let this build an alternate-horizon label set (e.g. the
+    Phase 6 20-day robustness check: horizon=20, suffix="_labels_20d")
+    without touching the primary 10-day _labels.parquet files.
+    """
     built = []
     for ticker in tickers:
         raw_path = DATA_RAW_DIR / f"{ticker}.parquet"
         if not raw_path.exists():
             continue
-        build_labels_for_ticker(ticker)
+        build_labels_for_ticker(ticker, horizon=horizon, suffix=suffix)
         built.append(ticker)
     return built
