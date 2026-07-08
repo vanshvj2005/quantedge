@@ -72,6 +72,27 @@ This persists `KITE_ACCESS_TOKEN` into your `.env` file automatically. From
 then on, `kite_client.get_client()`, `get_ltp()`, and `get_ohlc()` will use it
 for the rest of the day, until it expires and you repeat this flow tomorrow.
 
+## If you're on the free Personal tier (no paid Connect plan)
+
+Authentication itself (`authenticate()`) works the same regardless of plan —
+it's tied to your Zerodha login, not your API subscription. But `get_ltp()`
+and `get_ohlc()` call live-market-data endpoints that the free Personal tier
+doesn't include, so expect them to return `{}` with a log line like:
+
+```
+Kite call failed with PermissionException (not retrying -- this means your
+API plan doesn't include this endpoint, e.g. the free Personal tier lacks
+live market data; see docs/KITE_SETUP.md): ...
+```
+
+That's expected, not a bug — `kite_client.py` recognizes `PermissionException`
+specifically and fails fast (no pointless retries) rather than treating it
+like a transient rate-limit error. This is exactly the "Cached" vs "Live"
+badge distinction the Phase 8 dashboard spec already anticipates: with the
+free tier, the dashboard falls back to last-close prices from the cached
+yfinance data everywhere, and that's a fully working, honest mode — nothing
+downstream breaks because live data isn't available.
+
 ## 4. Verify it worked
 
 ```python

@@ -20,7 +20,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv, set_key
 from kiteconnect import KiteConnect
-from kiteconnect.exceptions import KiteException
+from kiteconnect.exceptions import KiteException, PermissionException
 
 logger = logging.getLogger(__name__)
 
@@ -88,19 +88,34 @@ def _persist_access_token(access_token: str) -> None:
 
 
 def _call_with_backoff(fn, *args, **kwargs):
-    """Retry a Kite API call with exponential backoff on any KiteException.
+    """Retry a Kite API call with exponential backoff on transient
+    KiteExceptions -- but fail fast, with no retry, on PermissionException.
 
     Kite's client doesn't expose a distinct rate-limit exception type --
     inspecting kiteconnect's source shows every API error (rate limiting
     included) surfaces as some KiteException subclass keyed off the
-    response's `error_type` field, defaulting to GeneralException. This
-    treats any KiteException as potentially transient and retryable rather
-    than guessing at a specific subclass for rate limits specifically.
+    response's `error_type` field, defaulting to GeneralException. Those are
+    treated as potentially transient and retryable.
+
+    PermissionException is different: it means your API plan doesn't
+    include this endpoint (e.g. the free Personal tier doesn't include live
+    market data -- get_ltp/get_ohlc need the paid Connect plan, see
+    docs/KITE_SETUP.md). Retrying that with backoff would just waste time on
+    every call, since no amount of retrying changes what your plan allows --
+    so this fails immediately with a specific, actionable log message
+    instead of silently burning through MAX_RETRIES.
     """
     last_error = None
     for attempt in range(MAX_RETRIES):
         try:
             return fn(*args, **kwargs)
+        except PermissionException as exc:
+            logger.warning(
+                f"Kite call failed with PermissionException (not retrying -- this "
+                f"means your API plan doesn't include this endpoint, e.g. the free "
+                f"Personal tier lacks live market data; see docs/KITE_SETUP.md): {exc}"
+            )
+            return None
         except KiteException as exc:
             last_error = exc
             if attempt < MAX_RETRIES - 1:

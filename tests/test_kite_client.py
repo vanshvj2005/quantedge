@@ -5,7 +5,7 @@ calls or credentials required.
 from unittest.mock import MagicMock
 
 import pytest
-from kiteconnect.exceptions import GeneralException, NetworkException
+from kiteconnect.exceptions import GeneralException, NetworkException, PermissionException
 
 from src.live import kite_client
 
@@ -129,6 +129,21 @@ def test_get_ltp_gives_up_after_max_retries_and_returns_partial_results(monkeypa
 
     assert fake_kite.ltp.call_count == kite_client.MAX_RETRIES
     assert result == {}  # failed batch is skipped, not fatal
+
+
+def test_get_ltp_fails_fast_on_permission_exception_no_retry(monkeypatch):
+    """Free-tier accounts (Personal, no Connect market-data plan) get a
+    PermissionException from Kite for live-data endpoints -- retrying that
+    would never succeed, so it should fail after exactly one attempt, not
+    MAX_RETRIES."""
+    monkeypatch.setattr(kite_client.time, "sleep", lambda seconds: None)
+    fake_kite = MagicMock()
+    fake_kite.ltp.side_effect = PermissionException("Insufficient permission for that call.")
+
+    result = kite_client.get_ltp(["NSE:RELIANCE"], kite=fake_kite)
+
+    assert fake_kite.ltp.call_count == 1
+    assert result == {}
 
 
 def test_get_ohlc_maps_response_directly():
