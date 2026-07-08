@@ -64,7 +64,7 @@ def load_predictions(model, labels_suffix: str = "_labels") -> pd.DataFrame:
     X_test = test_df[dataset.FEATURE_COLS]
     proba = model.predict_proba(X_test)[:, 1]
 
-    predictions = test_df[["ticker"]].copy()
+    predictions = test_df[["ticker", dataset.TARGET_COL]].copy()
     predictions["predicted_proba"] = proba
     return predictions
 
