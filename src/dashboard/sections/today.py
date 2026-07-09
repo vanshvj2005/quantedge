@@ -25,6 +25,16 @@ def _to_kite_instrument(ticker: str) -> str:
     return f"NSE:{ticker.removesuffix('.NS')}"
 
 
+@st.cache_data(ttl=60)
+def _get_live_prices(instruments: tuple[str, ...]) -> dict[str, float]:
+    """Cached for 60s so a missing/expired/permission-denied Kite token
+    doesn't re-run the full retry-with-backoff sequence (~6s+) on every
+    Streamlit rerun -- a failure that just happened won't un-happen a few
+    seconds later, so there's no reason to re-pay that latency that often.
+    """
+    return kite_client.get_ltp(list(instruments))
+
+
 def render(ranked: pd.DataFrame) -> None:
     """ranked: the DataFrame from daily_ranker.rank_stocks() — columns
     rank, ticker, predicted_proba, current_price, plus key feature columns.
@@ -32,8 +42,8 @@ def render(ranked: pd.DataFrame) -> None:
     st.subheader("Today's Top 10 — Ranked by Predicted Up-Move Probability")
 
     tickers = ranked["ticker"].tolist()
-    instruments = [_to_kite_instrument(t) for t in tickers]
-    live_prices = kite_client.get_ltp(instruments)  # {} if unconfigured/denied — graceful by design
+    instruments = tuple(_to_kite_instrument(t) for t in tickers)
+    live_prices = _get_live_prices(instruments)  # {} if unconfigured/denied — graceful by design
 
     table_rows = []
     for _, row in ranked.iterrows():
@@ -53,7 +63,7 @@ def render(ranked: pd.DataFrame) -> None:
             "Source": badge,
         })
 
-    st.dataframe(pd.DataFrame(table_rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(table_rows), width="stretch", hide_index=True)
 
     if not market_state.is_market_open():
         st.caption(
@@ -75,4 +85,4 @@ def render(ranked: pd.DataFrame) -> None:
         with st.expander(f"#{int(row['rank'])} · {ticker} — {name}"):
             df = _load_raw(ticker)
             fig = candlestick_chart(df, ticker)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")

@@ -63,7 +63,7 @@ def render(model_name: str = "histgb") -> None:
         _metrics_row("Majority-class baseline", majority_metrics),
         _metrics_row("Coin-flip baseline", coinflip_metrics),
     ])
-    st.dataframe(metrics_table, use_container_width=True, hide_index=True)
+    st.dataframe(metrics_table, width="stretch", hide_index=True)
     st.caption(
         f"Realistic ML accuracy on stock direction is 52–55% — this model's "
         f"{model_metrics['accuracy']:.1%} accuracy and "
@@ -82,7 +82,7 @@ def render(model_name: str = "histgb") -> None:
             color_continuous_scale="Greens",
         )
         fig_cm.update_layout(template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", height=350)
-        st.plotly_chart(fig_cm, use_container_width=True)
+        st.plotly_chart(fig_cm, width="stretch")
 
     with col2:
         st.markdown("##### Top 15 features (permutation importance, validation set)")
@@ -95,4 +95,4 @@ def render(model_name: str = "histgb") -> None:
             template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", height=350,
             xaxis_title="Mean importance (AUC drop)", yaxis_title="",
         )
-        st.plotly_chart(fig_imp, use_container_width=True)
+        st.plotly_chart(fig_imp, width="stretch")

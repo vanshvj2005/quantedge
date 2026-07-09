@@ -101,7 +101,7 @@ def render() -> None:
         yaxis_title="Equity (normalized, start = 1.0)",
         legend=dict(orientation="h", y=1.06, x=1, xanchor="right"),
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     metrics_table = pd.DataFrame([
         {
@@ -123,7 +123,7 @@ def render() -> None:
             "Trades": 0,
         },
     ])
-    st.dataframe(metrics_table, use_container_width=True, hide_index=True)
+    st.dataframe(metrics_table, width="stretch", hide_index=True)
 
     st.markdown("#### Per-year regime breakdown")
     st.caption(
@@ -132,7 +132,7 @@ def render() -> None:
         "story) — see the honest verdict below."
     )
     yearly = _yearly_breakdown(equity, benchmark_equity, trades, predictions)
-    st.dataframe(_format_yearly(yearly), use_container_width=True, hide_index=True)
+    st.dataframe(_format_yearly(yearly), width="stretch", hide_index=True)
 
     st.markdown("#### Honest verdict")
     st.info(
