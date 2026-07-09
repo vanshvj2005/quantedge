@@ -1,10 +1,15 @@
 # Secrets
 .env
 
-# Data artifacts (regenerable from scripts/)
-data/raw/*.parquet
+# Data artifacts
+# NOTE (deployment): data/raw/*.parquet, data/features/*.parquet, and
+# /models/*.pkl are DELIBERATELY COMMITTED, not ignored -- the Streamlit
+# Cloud dashboard has no way to regenerate them at build time (no reliable
+# network fetch from a cloud IP, no local training step), so the app needs
+# a frozen data/model snapshot to actually run after a fresh clone. This is
+# a real ~290MB trade-off made under deployment time pressure; see
+# docs/ for the honest caveat that data goes stale until manually refreshed.
 data/raw/_failed.txt
-data/features/*.parquet
 data/features/_skipped.txt
 data/rankings/*.parquet
 data/paper_trades/*.db
@@ -12,9 +17,6 @@ data/backtest_results/*.parquet
 # Equity curve PNGs ARE committed (data/backtest_results/*.png) — they're
 # the actual evidence deliverable for Phase 6, small, and worth keeping in
 # repo history rather than regenerating on every clone.
-
-# Models (trained artifacts only — /models/ is repo-root, not src/models/)
-/models/
 
 # Python
 __pycache__/
