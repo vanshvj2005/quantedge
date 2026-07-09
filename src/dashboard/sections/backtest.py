@@ -14,6 +14,7 @@ import streamlit as st
 from sklearn.metrics import roc_auc_score
 
 from src.backtest import reporter, simulator
+from src.dashboard.shared_cache import get_joined_universe_split
 from src.models import dataset, evaluate, train
 
 HOLD_DAYS = 10
@@ -27,7 +28,16 @@ COLOR_BENCHMARK = "#94A3B8"
 def _run_primary_backtest():
     model = train.load_latest_model(MODEL_NAME)
     close_pivot = simulator.load_close_pivot()
-    predictions = simulator.load_predictions(model)
+
+    # Reuses the same cached split as performance.py instead of calling
+    # simulator.load_predictions() (which would rebuild the full joined
+    # universe again) -- see shared_cache.py for why this matters on
+    # Streamlit Cloud's free-tier RAM limit.
+    _, _, test_df = get_joined_universe_split()
+    proba = model.predict_proba(test_df[dataset.FEATURE_COLS])[:, 1]
+    predictions = test_df[["ticker", dataset.TARGET_COL]].copy()
+    predictions["predicted_proba"] = proba
+
     trading_calendar = close_pivot.index[close_pivot.index >= dataset.TEST_START]
 
     equity, trades = simulator.simulate_staggered_tranches(

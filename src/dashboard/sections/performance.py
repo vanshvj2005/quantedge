@@ -10,14 +10,14 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from src.dashboard.shared_cache import get_joined_universe_split
 from src.models import dataset, evaluate, train
 
 
 @st.cache_data(ttl=3600)
 def _compute_test_metrics(model_name: str):
     model = train.load_latest_model(model_name)
-    df = dataset.load_joined_universe()
-    train_df, val_df, test_df = dataset.split_by_date(df)
+    train_df, val_df, test_df = get_joined_universe_split()
 
     X_test, y_test = test_df[dataset.FEATURE_COLS], test_df[dataset.TARGET_COL]
     y_train = train_df[dataset.TARGET_COL]
